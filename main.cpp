@@ -1,12 +1,12 @@
 /*
 Program Header
 ----------------------
-Program Name: MathTutorV4
+Program Name: MathTutorV5
 Programmers: Candice Dube
-Date: 11.04.2026
-GitHub Repo:https://github.com/cadube01/MathTutorV4.git
+Date: 11.23.2026
+GitHub Repo:https://github.com/cadube01/MathTutorV5.3.git
 Description: This is a Silly Simple Math Tutor for young children.
-Math Tutor V4:
+Math Tutor V5:
 Display the program header
 Tells a few jokes
 Gets the user's name and welcomes to the user to the game
@@ -32,7 +32,7 @@ constant variables for range change/attempts
 #include <ctime> // for time
 #include <limits> // for invalid numeric input
 #include <string> // For User's name
-#include <vector> // include for summary report
+#include <vector>
 #include <iomanip>
 
 using namespace std;
@@ -204,7 +204,7 @@ int main() {
 
                 break;
 
-            } else { // logic for ATTEMPT change/count so user knows how many chances they have left.
+            } else { // logic for ATTEMPT change/count
                 if (i == MAX_ATTEMPTS) {
                     cout << "Sorry, you are out of attempts!" << endl;
                     cout << "The correct answer is " << corrAnswer << "." << endl;
@@ -240,15 +240,11 @@ int main() {
                 cout << endl;
                 cout << "Leveling you down to level "<< mathLevel << "... lock in." << endl;
                 cout << "Numbers are now between 1 and " << currentRange << "." << endl;
-
-                //Reset the counters so that the next set of questions starts fresh
                 totalCorrect = 0;
                 totalIncorrect = 0;
             }
 
-            }
-
-
+        }
                      // clear input buffer before using getline again
                     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
@@ -282,13 +278,12 @@ int main() {
         cout << " level                         Question                          Attempts" << endl;
         cout << "-------------------------------------------------------------------------" << endl;
 
-    //Reset counters for the summary report for summary report
+    //Reset counters for the summary report
     totalCorrect = 0;
     totalIncorrect = 0;
 
     //Loop through all saved questions
     for (int i = 0; i < questions.size(); i++) {
-        // pull the current row's data into more readable variables
         mathLevel = questions.at(i).at(0);
         leftNumber = questions.at(i).at(1);
         mathSymbol = static_cast<char>(questions.at(i).at(2));
@@ -303,8 +298,7 @@ int main() {
              << setw(3) << right << rightNumber << " = "
              << setw(4) << right << corrAnswer << "  ";
 
-        //A number bigger than 0 means the user answered correctly within the allowed attempts.
-        // A value of 0 means they did not get it correct.
+        //Display attempts
         if (attempts != 0) {
             cout << attempts << endl;
             totalIncorrect++;
