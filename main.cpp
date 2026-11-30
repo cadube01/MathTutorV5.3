@@ -39,8 +39,11 @@ void DisplayGameIntro();
 
 string GetUserName();
 
-int main() {
+int GetNumericValue();
 
+string AskToPlayAgain();
+
+int main() {
     string userInput = "";
 
     enum MathType {
@@ -133,21 +136,19 @@ int main() {
             corrAnswer,
         };
 
-        //  for loop of 3 attempts
+        //  for loop of 3 attempts to answer question correctly
         for (int i = 1; i <= MAX_ATTEMPTS; i++) {
+            //prompt the user to answer a random math question & get the userAnswer
             cout << endl;
             cout << "[Level #" << mathLevel << "]";
             cout << " " << userName << " ," << " What is " << leftNumber << " " << mathSymbol << " " << rightNumber <<
                     " ? = ";
 
-            // Validate number input
-            while (!(cin >> userAnswer)) {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Invalid input" << endl;
-                cout << "Please enter a number: ";
-            }
+            userAnswer = GetNumericValue();
 
+            //if userAnswer is correct then add to correct counter, display correct & break out
+            //else tell the user incorrect & how many attempts left
+            //if user has no more attempts, display correct answer
             if (userAnswer == corrAnswer) {
                 cout << "Correct! The answer was " << corrAnswer << " :) " << endl;
                 totalCorrect++;
@@ -198,33 +199,16 @@ int main() {
         // clear input buffer before using getline again
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        // Lock Userinput to only accept certain values
-        while (true) {
-            cout << endl;
-            cout << "Do you want to continue? [Y/N] " << " ";
-            // Clear newline from input buffer
-            getline(cin, userInput);
-            // Lowercase string
-            for (int i = 0; i < userInput.size(); i++) {
-                userInput.at(i) = tolower(userInput.at(i));
-            }
-            // Breakout if valid, if not display invalid input and loop again
-            if (userInput == "y" || userInput == "yes" || userInput == "n" || userInput == "no") {
-                cout << "Alright! " << endl;
-                break;
-            } else {
-                cout << "Invalid input! Please enter y, yes, n, or no: " << endl;
-            }
-        }
+        userInput = AskToPlayAgain();
     } while (userInput == "yes" || userInput == "y");
 
     //Summary Report
     cout << endl;
-    cout << "=========================================================================" << endl;
-    cout << "                           Summary Report                                " << endl;
-    cout << "=========================================================================" << endl;
-    cout << " level                         Question                          Attempts" << endl;
-    cout << "-------------------------------------------------------------------------" << endl;
+    cout << "=======================================" << endl;
+    cout << "       Summary Report                 " << endl;
+    cout << "=====================================" << endl;
+    cout << " level  Question   Attempts" << endl;
+    cout << "-------------------------" << endl;
 
     //Reset counters for the summary report
     totalCorrect = 0;
@@ -278,7 +262,13 @@ int main() {
     cout << endl;
     cout << "Thank you for choosing MathTutor!" << endl;
     return 0;
-}
+} //end of main
+/************************************************************************************************
+ *Display the time, ascii art, & math jokes
+ *Params: none
+ *Return: void
+ ***********************************************************************************************/
+
 void DisplayGameIntro() {
     cout << R"(
                                                 _..._       .-'''-.
@@ -333,9 +323,10 @@ void DisplayGameIntro() {
     cout << "= = ============================================================================ = =" << endl;
 
     return;
-}
+} // end of DisplayGameIntro
 /*************************************************************************************************************
  *Get the user's name, welcome the user, & return the user's name.
+ *Params:none
  *************************************************************************************************************/
 
 string GetUserName() {
@@ -343,8 +334,62 @@ string GetUserName() {
 
     // Asks User for their name
     cout << "What is your name? ";
-    getline(cin, userName);
+    getline(cin, userName); //handle for spaces in a persons name
     cout << "Welcome " << userName << "to the Silly Simple Math Tutor !" << endl;
 
     return userName;
-}
+} //end of GetUserName
+
+/*************************************************************************************************************
+ *loop until the user inputs a numeric value & then return the value
+ *Params:none
+ *Return: the user's numeric input
+ *************************************************************************************************************/
+
+int GetNumericValue() {
+    int userAnswer = 0;
+
+    // Loop until the user enters numeric data
+    while (!(cin >> userAnswer)) {
+        cin.clear(); //clear the cin error flag
+        //need to include the limits library to use numeric_limits
+        cin.ignore(numeric_limits<streamsize>::max(),
+                   '\n'); //ignore the max input up to '\n'
+        cout << "Invalid input" << endl;
+        cout << "Please enter a number: ";
+    } // end of get userAnswer while loop
+
+    return userAnswer;
+} //end of getnumericvalue
+
+/*************************************************************************************************************
+ *loop until the user inputs y, yes, n, no & then return the value
+ *Params: string - user's name
+ *Return: the user's yes, y, no, n input
+ *************************************************************************************************************/
+
+string AskToPlayAgain() {
+    string userInput = "?";
+    //lock Userinput to only accept certain values
+    while (true) {
+        cout << endl;
+        cout << "Do you want to continue? [Y/N] " << " ";
+        //clear newline from input buffer
+        getline(cin, userInput);
+        //lowercase string
+        for (int i = 0; i < userInput.size(); i++) {
+            userInput.at(i) = tolower(userInput.at(i));
+        }
+        //breakout if valid, if not display invalid input and loop again
+        if (userInput == "y" || userInput == "yes" || userInput == "n" || userInput == "no") {
+            cout << "Alright! " << endl;
+            break; //break out of the inner while loop
+        } else {
+            cout << "Invalid input! Please enter y, yes, n, or no: " << endl;
+            cout << endl;
+        } //end of inner while loop to validated y, yes, n, no
+    }
+
+    return userInput;
+
+} //end of AskToPlayAgain
