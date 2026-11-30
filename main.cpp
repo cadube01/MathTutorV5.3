@@ -37,14 +37,17 @@ using namespace std;
 
 void DisplayGameIntro();
 
-enum MathType {
-    MT_ADD = 1,
-    MT_SUBTRACT = 2,
-    MT_MULTIPLY = 3,
-    MT_DIVIDE = 4
-};
+string GetUserName();
 
 int main() {
+
+    enum MathType {
+        MT_ADD = 1,
+        MT_SUBTRACT = 2,
+        MT_MULTIPLY = 3,
+        MT_DIVIDE = 4
+    };
+
     srand(time(0));
 
     // declaring constants for level system
@@ -72,11 +75,10 @@ int main() {
     // Store all math questions for the summary report
     vector<vector<int> > questions;
 
-    // Asks User for their name
-    cout << "What is your name? ";
-    getline(cin, userName);
-    cout << "Welcome " << userName << "!" << endl;
-    string userInput = "?";
+    DisplayGameIntro();
+
+    userName = GetUserName();
+
     do {
         // 1. Generate numbers using the current level range
         leftNumber = rand() % currentRange + 1;
@@ -326,4 +328,18 @@ void DisplayGameIntro() {
     cout << "= = ============================================================================ = =" << endl;
 
     return;
+}
+/*************************************************************************************************************
+ *Get the user's name, welcome the user, & return the user's name.
+ *************************************************************************************************************/
+
+string GetUserName() {
+    string userName = "?";
+
+    // Asks User for their name
+    cout << "What is your name? ";
+    getline(cin, userName);
+    cout << "Welcome " << userName << "to the Silly Simple Math Tutor !" << endl;
+
+    return userName;
 }
