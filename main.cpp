@@ -41,6 +41,8 @@ string GetUserName();
 
 int main() {
 
+    string userInput = "";
+
     enum MathType {
         MT_ADD = 1,
         MT_SUBTRACT = 2,
@@ -149,7 +151,8 @@ int main() {
             if (userAnswer == corrAnswer) {
                 cout << "Correct! The answer was " << corrAnswer << " :) " << endl;
                 totalCorrect++;
-                row.push_back(i); // Store number of attempts
+                row.push_back(i); //store number of attempts
+                row.push_back(1); //store 1 for correct
 
                 break;
             } else {
@@ -158,6 +161,7 @@ int main() {
                     cout << "Sorry, you are out of attempts!" << endl;
                     cout << "The correct answer is " << corrAnswer << "." << endl;
                     totalIncorrect++;
+                    row.push_back(i);
                     row.push_back(0); //Store 0 for incorrect
                 } else {
                     cout << "You have " << MAX_ATTEMPTS - i << " attempt(s) left." << endl;
@@ -234,6 +238,7 @@ int main() {
         rightNumber = questions.at(i).at(3);
         corrAnswer = questions.at(i).at(4);
         int attempts = questions.at(i).at(5);
+        int result = questions.at(i).at(6);
 
         //Display the question
         cout << setw(2) << right << mathLevel << "  "
@@ -242,10 +247,10 @@ int main() {
                 << setw(3) << right << rightNumber << " = "
                 << setw(4) << right << corrAnswer << "  ";
 
-        //Display attempts
-        if (attempts != 0) {
+        //Display attempts & count results
+        if (result == 1) {
             cout << attempts << endl;
-            totalIncorrect++;
+            totalCorrect++;
         } else {
             cout << "Incorrect" << endl;
             totalIncorrect++;
