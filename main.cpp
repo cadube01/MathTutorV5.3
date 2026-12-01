@@ -27,8 +27,6 @@ constant variables for range change/attempts
 
 */
 #include <iostream> // For cin and cout
-#include <cstdlib> // For random numbers
-#include <ctime> // for time
 #include <string> // for User's name
 #include <vector>
 #include <iomanip> // for setw
@@ -39,9 +37,13 @@ void DisplayGameIntro();
 
 string GetUserName();
 
+vector<int> GenerateRandomQuestions(int mathLevel);
+
 int GetNumericValue();
 
 bool GiveThreeAttempts(string userName, vector<int> &currentQuestion);
+
+void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel);
 
 string AskToPlayAgain();
 
@@ -89,6 +91,8 @@ int main() {
 
     userName = GetUserName();
 
+    vector<int> currentQuestions = GenerateRandomQuestions(mathLevel);
+
     do {
         // 1. Generate numbers using the current level range
         cout << endl;
@@ -129,8 +133,12 @@ int main() {
                 leftNumber = leftNumber * rightNumber;
                 corrAnswer = leftNumber / rightNumber;
                 break;
-        }
 
+            default:
+                cout << "Invalid question type"<< mathType << endl;
+                cout << "Program ended with an error -1" << endl;
+                cout << "Please report this error to Candice" << endl;
+        }
         // Store the information for this math question
         vector<int> currentQuestion = {
             mathLevel,
@@ -139,51 +147,50 @@ int main() {
             rightNumber,
             corrAnswer,
         };
-        bool isCorrect = GiveThreeAttempts(userName, currentQuestion);
-        if (isCorrect) {
-            totalCorrect++;
-        } else {
-            totalIncorrect++;
-        }
 
-        //Save completed question into the 2D vector
-        allQuestions.push_back(currentQuestion);
+    bool isCorrect = GiveThreeAttempts(userName, currentQuestion);
 
-        // Leveling Logic
-        if (totalCorrect >= 3) {
-            mathLevel++;
-            totalCorrect = 0;
-            totalIncorrect = 0;
-            currentRange += LEVEL_RANGE_CHANGE;
-            cout << endl;
-            cout << "Leveling you up to level " << mathLevel << "!" << endl;
-            cout << "Numbers are now between 1 and " << currentRange << "." << endl;
-        }
+    if (isCorrect) {
+        totalCorrect++;
+    } else {
+        totalIncorrect++;
+    }
 
-        // Brings down level if the TOTAL WRONG ATTEMPTS is more than or equal to three and math level is higher than one
-        else if (totalIncorrect >= 3) {
-            if (mathLevel > 1) {
-                mathLevel--;
-                currentRange -= LEVEL_RANGE_CHANGE;
-                cout << endl;
-                cout << "Leveling you down to level " << mathLevel << "... lock in." << endl;
-                cout << "Numbers are now between 1 and " << currentRange << "." << endl;
-                totalCorrect = 0;
-                totalIncorrect = 0;
-            }
-        }
-        // clear input buffer before using getline again
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    //Save completed question into the 2D vector
+    allQuestions.push_back(currentQuestion);
 
-        userInput = AskToPlayAgain();
-    } while (userInput == "yes" || userInput == "y");
+    // Leveling Logic
+    CheckForLevelChange(totalCorrect, totalIncorrect, mathLevel);
 
-    DisplaySummaryReport(allQuestions);
+    // clear input buffer before using getline again
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    //end of program message
-    cout << endl;
-    cout << "Thank you for choosing MathTutor!" << endl;
-    return 0;
+    userInput = AskToPlayAgain();
+}
+
+while
+(userInput
+==
+"yes"
+||
+userInput
+==
+"y"
+);
+
+DisplaySummaryReport (allQuestions);
+
+//end of program message
+cout
+<<
+endl;
+cout
+<<
+"Thank you for choosing MathTutor!"
+<<
+endl;
+return
+0;
 } //end of main
 
 /************************************************************************************************
@@ -264,6 +271,73 @@ string GetUserName() {
 } //end of GetUserName
 
 /*************************************************************************************************************
+ *Generates 3 random numbers used to set up the next random question
+ *Params:mathLevel used to control the range of ran number
+ *Return: vector {mathLevel, leftNumber,mathSymbol, rightNumber,corrAnswer)
+ *************************************************************************************************************/
+
+vector<int> GenerateRandomQuestions(int mathLevel) {
+
+    int leftNumber = 0; // first random number between 1 & 10
+    int rightNumber = 0; //second random number between 1 & 10
+
+    int levelRange = mathLevel * LEVEL_RANGE_CHANGE;
+
+    MathType mathType = MT_ADD;
+    char mathSymbol = '?'; // [+ , -, *, /]
+    int corrAnswer = 0; //correct answer
+
+    int tempNumb = 0; //uses to swap two values
+
+        // Generate two random numbers
+        leftNumber = rand() % levelRange + 1;
+        rightNumber = rand() % levelRange + 1;
+
+        // Randomly select a math operation
+        mathType = static_cast<MathType>(rand() % 4 + 1);
+
+        // Determine the math symbol and correct answer
+        switch (mathType) {
+            case MT_ADD:
+                mathSymbol = '+';
+                corrAnswer = leftNumber + rightNumber;
+                break;
+
+            case MT_SUBTRACT:
+                mathSymbol = '-';
+
+                if (leftNumber < rightNumber) {
+                    tempNumb = leftNumber;
+                    leftNumber = rightNumber;
+                    rightNumber = tempNumb;
+                }
+
+                corrAnswer = leftNumber - rightNumber;
+                break;
+
+            case MT_MULTIPLY:
+                mathSymbol = '*';
+                corrAnswer = leftNumber * rightNumber;
+                break;
+
+            case MT_DIVIDE:
+                mathSymbol = '/';
+                leftNumber = leftNumber * rightNumber;
+                corrAnswer = leftNumber / rightNumber;
+                break;
+
+            default:
+                cout << "Invalid question type"<< mathType << endl;
+                cout << "Program ended with an error -1" << endl;
+                cout << "Please report this error to Candice" << endl;
+                exit(-1); //end of prog due to error
+        }
+        // Store the information for this math question
+        return {mathLevel, leftNumber, mathSymbol, rightNumber, corrAnswer};
+
+} //end of GenerateRandomQuestions
+
+/*************************************************************************************************************
  *loop until the user inputs a numeric value & then return the value
  *Params:none
  *Return: the user's numeric input
@@ -338,6 +412,29 @@ bool GiveThreeAttempts(string userName, vector<int> &currentQuestion) {
 
     return isCorrect;
 } //end of GiveThreeAttempts
+
+void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel) {
+    if (totalCorrect == 3) {
+        mathLevel++;
+        totalCorrect = 0;
+        totalIncorrect = 0;
+        cout << endl;
+        cout << "Leveling you up to level " << mathLevel << "!" << endl;
+        cout << "Numbers are now between 1 and " << (mathLevel * LEVEL_RANGE_CHANGE) << "." << endl;
+    }
+
+    // Brings down level if the TOTAL WRONG ATTEMPTS is more than or equal to three and math level is higher than one
+    else if (totalIncorrect == 3 && mathLevel > 1) {
+        if (mathLevel > 1) {
+            mathLevel--;
+            cout << "Leveling you down to level " << mathLevel << "... lock in." << endl;
+            cout << "Numbers are now between 1 and " << (mathLevel * LEVEL_RANGE_CHANGE) << "." << endl;
+            totalCorrect = 0;
+            totalIncorrect = 0;
+            cout << endl;
+        }
+    }
+}
 
 /*************************************************************************************************************
  *loop until the user inputs y, yes, n, no & then return the value
