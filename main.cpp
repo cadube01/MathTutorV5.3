@@ -41,6 +41,8 @@ string GetUserName();
 
 int GetNumericValue();
 
+bool GiveThreeAttempts(string userName, vector<int> &currentQuestion);
+
 string AskToPlayAgain();
 
 void DisplaySummaryReport(const vector<vector<int> > &allQuestions);
@@ -75,7 +77,6 @@ int main() {
     int mathLevel = 1;
     int currentRange = LEVEL_RANGE_CHANGE;
 
-
     MathType mathType = MT_ADD;
     char mathSymbol = '?'; // [+ , -, *, /]
     int corrAnswer = 0; //correct answer
@@ -92,6 +93,43 @@ int main() {
         // 1. Generate numbers using the current level range
         cout << endl;
 
+        // Generate two random numbers
+        leftNumber = rand() % currentRange + 1;
+        rightNumber = rand() % currentRange + 1;
+
+        // Randomly select a math operation
+        mathType = static_cast<MathType>(rand() % 4 + 1);
+
+        // Determine the math symbol and correct answer
+        switch (mathType) {
+            case MT_ADD:
+                mathSymbol = '+';
+                corrAnswer = leftNumber + rightNumber;
+                break;
+
+            case MT_SUBTRACT:
+                mathSymbol = '-';
+
+                if (leftNumber < rightNumber) {
+                    tempNumb = leftNumber;
+                    leftNumber = rightNumber;
+                    rightNumber = tempNumb;
+                }
+
+                corrAnswer = leftNumber - rightNumber;
+                break;
+
+            case MT_MULTIPLY:
+                mathSymbol = '*';
+                corrAnswer = leftNumber * rightNumber;
+                break;
+
+            case MT_DIVIDE:
+                mathSymbol = '/';
+                leftNumber = leftNumber * rightNumber;
+                corrAnswer = leftNumber / rightNumber;
+                break;
+        }
 
         // Store the information for this math question
         vector<int> currentQuestion = {
@@ -101,40 +139,12 @@ int main() {
             rightNumber,
             corrAnswer,
         };
-
-        //  for loop of 3 attempts to answer question correctly
-        for (int i = 1; i <= MAX_ATTEMPTS; i++) {
-            //prompt the user to answer a random math question & get the userAnswer
-            cout << endl;
-            cout << "[Level #" << mathLevel << "]";
-            cout << " " << userName << " ," << " What is " << leftNumber << " " << mathSymbol << " " << rightNumber <<
-                    " ? = ";
-
-            userAnswer = GetNumericValue();
-
-            //if userAnswer is correct then add to correct counter, display correct & break out
-            //else tell the user incorrect & how many attempts left
-            //if user has no more attempts, display correct answer
-            if (userAnswer == corrAnswer) {
-                cout << "Correct! The answer was " << corrAnswer << " :) " << endl;
-                totalCorrect++;
-                currentQuestion.push_back(i); //store number of attempts
-                currentQuestion.push_back(1); //store 1 for correct
-
-                break;
-            } else {
-                // logic for ATTEMPT change/count
-                if (i == MAX_ATTEMPTS) {
-                    cout << "Sorry, you are out of attempts!" << endl;
-                    cout << "The correct answer is " << corrAnswer << "." << endl;
-                    totalIncorrect++;
-                    currentQuestion.push_back(i);
-                    currentQuestion.push_back(0); //Store 0 for incorrect
-                } else {
-                    cout << "You have " << MAX_ATTEMPTS - i << " attempt(s) left." << endl;
-                }
-            }
-        } // end of for loop
+        bool isCorrect = GiveThreeAttempts(userName, currentQuestion);
+        if (isCorrect) {
+            totalCorrect++;
+        } else {
+            totalIncorrect++;
+        }
 
         //Save completed question into the 2D vector
         allQuestions.push_back(currentQuestion);
@@ -273,7 +283,61 @@ int GetNumericValue() {
     } // end of get userAnswer while loop
 
     return userAnswer;
-} //end of getnumericvalue
+} //end of GetNumericValue
+
+/*************************************************************************************************************
+ *using a for loop give the user, give the user three attempts
+ *Params: userName to address user by name & the currentQuestion's vector data
+ *Return: true if the user answers the question correctly, otherwise false
+ *************************************************************************************************************/
+
+bool GiveThreeAttempts(string userName, vector<int> &currentQuestion) {
+    int userAnswer = 0;
+    bool isCorrect = false;
+
+    //pull the question's data out of out into more readable variables
+    int mathLevel = currentQuestion.at(0);
+    int leftNumber = currentQuestion.at(1);
+    char mathSymbol = static_cast<char>(currentQuestion.at(2));
+    int rightNumber = currentQuestion.at(3);
+    int corrAnswer = currentQuestion.at(4);
+
+    //  for loop of 3 attempts to answer question correctly
+    for (int i = 1; i <= MAX_ATTEMPTS; i++) {
+        //prompt the user to answer a random math question & get the userAnswer
+        cout << endl;
+        cout << "[Level #" << mathLevel << "]";
+        cout << " " << userName << " ," << " What is " << leftNumber << " " << mathSymbol << " " << rightNumber <<
+                " ? = ";
+
+        userAnswer = GetNumericValue();
+
+        //if userAnswer is correct then add to correct counter, display correct & break out
+        //else tell the user incorrect & how many attempts left
+        //if user has no more attempts, display correct answer
+
+        if (userAnswer == corrAnswer) {
+            cout << "Correct! The answer was " << corrAnswer << " :) " << endl;
+            isCorrect = true;
+            currentQuestion.push_back(i); //store number of attempts
+            currentQuestion.push_back(1); //store 1 for correct
+
+            break;
+        } else {
+            // logic for ATTEMPT change/count
+            if (i == MAX_ATTEMPTS) {
+                cout << "Sorry, you are out of attempts!" << endl;
+                cout << "The correct answer is " << corrAnswer << "." << endl;
+                currentQuestion.push_back(i);
+                currentQuestion.push_back(0); //Store 0 for incorrect
+            } else {
+                cout << "You have " << MAX_ATTEMPTS - i << " attempt(s) left." << endl;
+            } //end of if last attempt
+        } //end of if correct
+    } //end of for loop
+
+    return isCorrect;
+} //end of GiveThreeAttempts
 
 /*************************************************************************************************************
  *loop until the user inputs y, yes, n, no & then return the value
