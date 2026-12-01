@@ -43,27 +43,31 @@ int GetNumericValue();
 
 string AskToPlayAgain();
 
+void DisplaySummaryReport(const vector<vector<int> > &allQuestions);
+
+//max number of attempts per question before displaying the answer
+const int MAX_ATTEMPTS = 3;
+//how much to increase or decrease the random number range per level
+const int LEVEL_RANGE_CHANGE = 10;
+
+//used to convert a random number to a specific math type
+enum MathType {
+    MT_ADD = 1,
+    MT_SUBTRACT = 2,
+    MT_MULTIPLY = 3,
+    MT_DIVIDE = 4
+};
+
 int main() {
-    string userInput = "";
-
-    enum MathType {
-        MT_ADD = 1,
-        MT_SUBTRACT = 2,
-        MT_MULTIPLY = 3,
-        MT_DIVIDE = 4
-    };
-
     srand(time(0));
 
-    // declaring constants for level system
-    const int MAX_ATTEMPTS = 3;
-    const int LEVEL_RANGE_CHANGE = 10;
+    string userName = "?"; //user's name
+    string userInput = "?"; // used for yes/no prompt
 
-    string userName = "unknown";
-    int leftNumber = 0;
-    int rightNumber = 0;
-    int userAnswer = 0;
-    int correctAnswer = 0;
+    int leftNumber = 0; // first random number between 1 & 10
+    int rightNumber = 0; //second random number between 1 & 10
+    int userAnswer = 0; // answer to question
+
 
     // Adding new variables for new User outcomes
     int totalCorrect = 0;
@@ -73,12 +77,12 @@ int main() {
 
 
     MathType mathType = MT_ADD;
-    char mathSymbol = '?';
-    int corrAnswer = 0;
-    int tempNumb = 0;
+    char mathSymbol = '?'; // [+ , -, *, /]
+    int corrAnswer = 0; //correct answer
+    int tempNumb = 0; //uses to swap two values
 
-    // Store all math questions for the summary report
-    vector<vector<int> > questions;
+    // Store all math allQuestions for the summary report
+    vector<vector<int> > allQuestions;
 
     DisplayGameIntro();
 
@@ -86,49 +90,11 @@ int main() {
 
     do {
         // 1. Generate numbers using the current level range
-        leftNumber = rand() % currentRange + 1;
-        rightNumber = rand() % currentRange + 1;
+        cout << endl;
 
-        mathType = static_cast<MathType>(rand() % 4 + 1);
-
-        // 2. Switch for Operations
-        switch (mathType) {
-            // addition scenario below
-            case MT_ADD:
-                corrAnswer = leftNumber + rightNumber;
-                mathSymbol = '+';
-                break;
-            // subtraction scenario below
-            case MT_SUBTRACT:
-                if (leftNumber < rightNumber) {
-                    tempNumb = leftNumber;
-                    leftNumber = rightNumber;
-                    rightNumber = tempNumb;
-                }
-                corrAnswer = leftNumber - rightNumber;
-                mathSymbol = '-';
-                break;
-            // multiplication scenario below
-            case MT_MULTIPLY:
-                corrAnswer = leftNumber * rightNumber;
-                mathSymbol = '*';
-                break;
-            // division scenario below
-            case MT_DIVIDE:
-                corrAnswer = leftNumber;
-                leftNumber *= rightNumber;
-                mathSymbol = '/';
-                break;
-            // default block error test below
-            default:
-                cout << "Invalid question type: " << mathType << endl;
-                cout << "Program ended with an error -1" << endl;
-                cout << "Please report this error to Jacob and Tobi" << endl;
-                return -1;
-        } // end of switch
 
         // Store the information for this math question
-        vector<int> row = {
+        vector<int> currentQuestion = {
             mathLevel,
             leftNumber,
             mathSymbol,
@@ -152,8 +118,8 @@ int main() {
             if (userAnswer == corrAnswer) {
                 cout << "Correct! The answer was " << corrAnswer << " :) " << endl;
                 totalCorrect++;
-                row.push_back(i); //store number of attempts
-                row.push_back(1); //store 1 for correct
+                currentQuestion.push_back(i); //store number of attempts
+                currentQuestion.push_back(1); //store 1 for correct
 
                 break;
             } else {
@@ -162,8 +128,8 @@ int main() {
                     cout << "Sorry, you are out of attempts!" << endl;
                     cout << "The correct answer is " << corrAnswer << "." << endl;
                     totalIncorrect++;
-                    row.push_back(i);
-                    row.push_back(0); //Store 0 for incorrect
+                    currentQuestion.push_back(i);
+                    currentQuestion.push_back(0); //Store 0 for incorrect
                 } else {
                     cout << "You have " << MAX_ATTEMPTS - i << " attempt(s) left." << endl;
                 }
@@ -171,7 +137,7 @@ int main() {
         } // end of for loop
 
         //Save completed question into the 2D vector
-        questions.push_back(row);
+        allQuestions.push_back(currentQuestion);
 
         // Leveling Logic
         if (totalCorrect >= 3) {
@@ -202,67 +168,14 @@ int main() {
         userInput = AskToPlayAgain();
     } while (userInput == "yes" || userInput == "y");
 
-    //Summary Report
-    cout << endl;
-    cout << "=======================================" << endl;
-    cout << "       Summary Report                 " << endl;
-    cout << "=====================================" << endl;
-    cout << " level  Question   Attempts" << endl;
-    cout << "-------------------------" << endl;
+    DisplaySummaryReport(allQuestions);
 
-    //Reset counters for the summary report
-    totalCorrect = 0;
-    totalIncorrect = 0;
-
-    //Loop through all saved questions
-    for (int i = 0; i < questions.size(); i++) {
-        mathLevel = questions.at(i).at(0);
-        leftNumber = questions.at(i).at(1);
-        mathSymbol = static_cast<char>(questions.at(i).at(2));
-        rightNumber = questions.at(i).at(3);
-        corrAnswer = questions.at(i).at(4);
-        int attempts = questions.at(i).at(5);
-        int result = questions.at(i).at(6);
-
-        //Display the question
-        cout << setw(2) << right << mathLevel << "  "
-                << setw(3) << right << leftNumber << "  "
-                << mathSymbol << "  "
-                << setw(3) << right << rightNumber << " = "
-                << setw(4) << right << corrAnswer << "  ";
-
-        //Display attempts & count results
-        if (result == 1) {
-            cout << attempts << endl;
-            totalCorrect++;
-        } else {
-            cout << "Incorrect" << endl;
-            totalIncorrect++;
-        }
-    }
-
-    //Calculate total question
-    int totalQuestions = questions.size();
-
-    //Calculate average percentage
-    int average = 0;
-
-    if (totalQuestions > 0) {
-        average = (totalCorrect * 100) / totalQuestions;
-    }
-
-    //Display summary totals
-    cout << "---------------------------------------------------------" << endl;
-    cout << "Total Questions: " << setw(5) << right << totalQuestions << endl;
-    cout << "Total Correct: " << setw(5) << right << totalCorrect << endl;
-    cout << "Total Incorrect: " << setw(5) << right << totalIncorrect << endl;
-    cout << "Average Correct: " << setw(4) << right << average << "%" << endl;
-
-    // End of program message
+    //end of program message
     cout << endl;
     cout << "Thank you for choosing MathTutor!" << endl;
     return 0;
 } //end of main
+
 /************************************************************************************************
  *Display the time, ascii art, & math jokes
  *Params: none
@@ -391,5 +304,75 @@ string AskToPlayAgain() {
     }
 
     return userInput;
-
 } //end of AskToPlayAgain
+
+/*************************************************************************************************************
+ *Display summary report & totals at the end of the game
+ *Params: 2D vector of allQuestions
+ *Return: void
+ *************************************************************************************************************/
+void DisplaySummaryReport(const vector<vector<int> > &allQuestions) {
+    //variables to pull data out of my 2D vector
+    int leftNumber = 0; // first random number between 1 & 10
+    int rightNumber = 0; //second random number between 1 & 10
+    int totalCorrect = 0;
+    int totalIncorrect = 0;
+    int mathLevel = 1;
+    char mathSymbol = '?'; // [+ , -, *, /]
+    int corrAnswer = 0; //correct answer
+
+    cout << endl;
+    cout << "=======================================" << endl;
+    cout << "       Summary Report                 " << endl;
+    cout << "=====================================" << endl;
+    cout << " level  Question   Attempts" << endl;
+    cout << "-------------------------" << endl;
+
+    //reset counters for the summary report
+    totalCorrect = 0;
+    totalIncorrect = 0;
+
+    //loop through all saved allQuestions
+    for (int i = 0; i < allQuestions.size(); i++) {
+        mathLevel = allQuestions.at(i).at(0);
+        leftNumber = allQuestions.at(i).at(1);
+        mathSymbol = static_cast<char>(allQuestions.at(i).at(2));
+        rightNumber = allQuestions.at(i).at(3);
+        corrAnswer = allQuestions.at(i).at(4);
+        int attempts = allQuestions.at(i).at(5);
+        int result = allQuestions.at(i).at(6);
+
+        //display the question
+        cout << setw(2) << right << mathLevel << "  "
+                << setw(3) << right << leftNumber << "  "
+                << mathSymbol << "  "
+                << setw(3) << right << rightNumber << " = "
+                << setw(4) << right << corrAnswer << "  ";
+
+        //display attempts & count results
+        if (result == 1) {
+            cout << attempts << endl;
+            totalCorrect++;
+        } else {
+            cout << "Incorrect" << endl;
+            totalIncorrect++;
+        }
+    }
+
+    //calculate total question
+    int totalQuestions = allQuestions.size();
+
+    //calculate average percentage
+    int average = 0;
+
+    if (totalQuestions > 0) {
+        average = (totalCorrect * 100) / totalQuestions;
+    }
+
+    //display summary totals
+    cout << "---------------------------------------------------------" << endl;
+    cout << "Total Questions: " << setw(5) << right << totalQuestions << endl;
+    cout << "Total Correct: " << setw(5) << right << totalCorrect << endl;
+    cout << "Total Incorrect: " << setw(5) << right << totalIncorrect << endl;
+    cout << "Average Correct: " << setw(4) << right << average << "%" << endl;
+} //end of display summary report
