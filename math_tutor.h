@@ -16,12 +16,19 @@ Description: All the prototypes for the MathTutor functions
 using namespace std;
 
 void DisplayGameIntro();
+
 string GetUserName();
+
 vector<int> GenerateRandomQuestions(int mathLevel);
+
 int GetNumericValue();
+
 bool GiveThreeAttempts(string userName, vector<int> &currentQuestion);
+
 void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel);
+
 string AskToPlayAgain();
+
 void DisplaySummaryReport(const vector<vector<int> > &allQuestions);
 
 #endif //MATHTUTORV5_MATH_TUTOR_H

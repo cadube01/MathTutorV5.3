@@ -59,9 +59,10 @@ int main() {
     DisplayGameIntro();
     userName = GetUserName();
 
-    do{ //keep asking math questions until user wants to quit
+    do {
+        //keep asking math questions until user wants to quit
 
-    vector<int> currentQuestions = GenerateRandomQuestions(mathLevel);
+        vector<int> currentQuestions = GenerateRandomQuestions(mathLevel);
 
         bool isCorrect = GiveThreeAttempts(userName, currentQuestions);
 
@@ -105,4 +106,3 @@ int main() {
     return
             0;
 } //end of main
-
