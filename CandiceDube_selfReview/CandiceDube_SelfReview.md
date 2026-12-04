@@ -1,8 +1,8 @@
-# Math Tutor V4 — Self Review
+# Math Tutor V5 — Self Review
 
 **Name:** Candice Dube  
 **Course:** CSC150 - Programming Fundamentals I  
-**Assignment:** Chapter 5 - Silly Simply Math Tutor Version 5 
+**Assignment:** Silly Simply Math Tutor Version 5 
 **Date:** November 14, 2026
 
 ## What Went Well
