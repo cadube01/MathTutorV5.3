@@ -14,8 +14,6 @@ Description: All the functions for the MathTutor functions
 #include <iomanip> // for setw
 #include <cstdlib>
 
-#include "math_tutor.h" // all the prototypes for the math tutor functions
-
 using namespace std;
 
 //max number of attempts per question before displaying the answer
@@ -36,7 +34,6 @@ enum MathType {
  *Params: none
  *Return: void
  ***********************************************************************************************/
-
 void DisplayGameIntro() {
     cout << R"(
                                                 _..._       .-'''-.
@@ -92,11 +89,11 @@ void DisplayGameIntro() {
 
     return;
 } // end of DisplayGameIntro
+
 /*************************************************************************************************************
  *Get the user's name, welcome the user, & return the user's name.
  *Params:none
  *************************************************************************************************************/
-
 string GetUserName() {
     string userName = "?";
 
@@ -113,7 +110,6 @@ string GetUserName() {
  *Params:mathLevel used to control the range of ran number
  *Return: vector {mathLevel, leftNumber,mathSymbol, rightNumber,corrAnswer)
  *************************************************************************************************************/
-
 vector<int> GenerateRandomQuestions(int mathLevel) {
     int leftNumber = 0; // first random number between 1 & 10
     int rightNumber = 0; //second random number between 1 & 10
@@ -178,7 +174,6 @@ vector<int> GenerateRandomQuestions(int mathLevel) {
  *Params:none
  *Return: the user's numeric input
  *************************************************************************************************************/
-
 int GetNumericValue() {
     int userAnswer = 0;
 
@@ -200,7 +195,6 @@ int GetNumericValue() {
  *Params: userName to address user by name & the currentQuestion's vector data
  *Return: true if the user answers the question correctly, otherwise false
  *************************************************************************************************************/
-
 bool GiveThreeAttempts(string userName, vector<int> &currentQuestion) {
     int userAnswer = 0;
     bool isCorrect = false;
@@ -277,7 +271,6 @@ void CheckForLevelChange(int &totalCorrect, int &totalIncorrect, int &mathLevel)
  *Params: string - user's name
  *Return: the user's yes, y, no, n input
  *************************************************************************************************************/
-
 string AskToPlayAgain() {
     string userInput = "?";
     //lock Userinput to only accept certain values
