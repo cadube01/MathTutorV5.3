@@ -127,7 +127,7 @@ Math Tutor V5:
 
 ## Console Output Examples
 
-The following sections show testing for Math Tutor. The previous version's tests are included, along with the new summary report for Version 4.
+The following sections show testing for Math Tutor. The previous version's tests are included, along with the new summary report for Version 5.
 
 ### Console Output Testing for Correct Answer
 
